@@ -10,6 +10,7 @@ import TTFGlyph from './glyph/TTFGlyph';
 import CFFGlyph from './glyph/CFFGlyph';
 import SBIXGlyph from './glyph/SBIXGlyph';
 import COLRGlyph from './glyph/COLRGlyph';
+import CBDTGlyph from './glyph/CBDTGlyph';
 import GlyphVariationProcessor from './glyph/GlyphVariationProcessor';
 import TTFSubset from './subset/TTFSubset';
 import CFFSubset from './subset/CFFSubset';
@@ -450,6 +451,8 @@ export class TTFFont {
         this._glyphs[glyph] = new SBIXGlyph(glyph, [], this);
       } else if (this.directory.tables.COLR && this.directory.tables.CPAL) {
         this._glyphs[glyph] = new COLRGlyph(glyph, [], this);
+      } else if (this.directory.tables.CBLC && this.directory.tables.CBDT) {
+        this._glyphs[glyph] = new CBDTGlyph(glyph, [], this);
       } else {
         this._glyphs[glyph] = this._getBaseGlyph(glyph);
       }

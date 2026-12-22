@@ -206,4 +206,47 @@ describe('color glyphs', function () {
       ]);
     });
   });
+
+  describe('CBDT images', function () {
+    let font = open('cbdt');
+    let getImages = (size) =>
+      font
+        .layout('abcdefghij')
+        .glyphs.map((glyph) =>
+          new TextDecoder().decode(glyph.getImageForSize(size).data),
+        );
+
+    it('should get the images of all index formats', function () {
+      let names = ['a1', 'a2', 'b1', 'b2', 'c1', 'c2', 'd1', 'd2', 'e1', 'e2'];
+      assert.deepEqual(
+        getImages(20),
+        names.map((name) => `${name}@20`),
+      );
+      assert.deepEqual(
+        getImages(21),
+        names.map((name) => `${name}@40`),
+      );
+      assert.deepEqual(getImages(100), getImages(40));
+    });
+
+    it('should get the origin and size of an image', function () {
+      let glyph = font.glyphForCodePoint(0x61);
+      let { data, ...image } = glyph.getImageForSize(40);
+      assert.equal(glyph.type, 'CBDT');
+      assert.deepEqual(image, {
+        originX: 1,
+        originY: -10,
+        ppem: 40,
+        type: 'png ',
+      });
+      assert.deepEqual(getBounds(glyph.bbox), [25, -250, 1025, 250]);
+    });
+
+    it('should have no image but an outline for other glyphs', function () {
+      let glyph = font.glyphForCodePoint(0x6b);
+      assert.equal(glyph.getImageForSize(40), null);
+      assert.equal(glyph.path.toSVG(), 'M0 0L0 100L100 100L100 0Z');
+      assert.deepEqual(getBounds(glyph.bbox), [0, 0, 100, 100]);
+    });
+  });
 });

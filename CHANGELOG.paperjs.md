@@ -11,7 +11,7 @@ version has the number of the fontkit release it is based on.
 - Includes the open fontkit PRs #423, #436, #448, #456, #463, #469, #471, #472 and
   #474 to #483. The other fixes have no PR there yet
 - Color fonts: COLR version 1 with `glyph.getPaint()`, whose table reading is from
-  #298
+  #298, and CBDT images with `glyph.getImageForSize()`
 - Path command types: the arguments of a command are typed by the command (#479)
 - Changed for callers: COLR layers in the foreground color have `color: null`,
   `glyphsForString()` returns a glyph for variation selectors that the font has no

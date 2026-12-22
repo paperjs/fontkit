@@ -332,6 +332,7 @@ describe('glyphs', function () {
       return assert.deepEqual(image, {
         originX: 0,
         originY: 0,
+        ppem: 300,
         type: 'png ',
         data: image.data,
       });

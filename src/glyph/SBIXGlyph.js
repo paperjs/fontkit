@@ -17,7 +17,8 @@ export default class SBIXGlyph extends TTFGlyph {
   /**
    * Returns an object representing a glyph image at the given point size.
    * The object has a data property with a Buffer containing the actual image data,
-   * along with the image type, and origin.
+   * along with the image type, and origin, in pixels at the size of the image,
+   * `ppem`.
    *
    * @param {number} size
    * @return {object}
@@ -39,7 +40,9 @@ export default class SBIXGlyph extends TTFGlyph {
     }
 
     this._font.stream.pos = start;
-    return SBIXImage.decode(this._font.stream, { buflen: end - start });
+    let image = SBIXImage.decode(this._font.stream, { buflen: end - start });
+    image.ppem = table.ppem;
+    return image;
   }
 
   render(ctx, size) {

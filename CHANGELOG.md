@@ -48,6 +48,7 @@
 - Read COLR version 1 glyphs, and add `glyph.getPaint({ palette })`, which returns what a COLR glyph of either version paints as a tree, with gradients, transforms, composites and variations resolved (#298). Their bounding box is that of their paint.
 - Render COLR glyphs to canvas contexts, which failed before as only PDFKit has `fillColor()`.
 - Give glyphs without colors in COLR fonts, such as letters, their outline as `path`, instead of an empty one.
+- Read the images of CBDT glyphs with `glyph.getImageForSize()`, and add the `ppem` of the image to its result, also for SBIX glyphs.
 
 ### [3.1.1] - 15-12-2026
 

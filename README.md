@@ -15,7 +15,7 @@ Fontkit is an advanced font engine for Node and the browser, used by [PDFKit](ht
 * Apple Advanced Typography (AAT) glyph substitution features (morx table)
 * Support for getting glyph vector paths and converting them to SVG paths, or rendering them to a graphics context
 * Supports TrueType (glyf) and PostScript (CFF) outlines
-* Support for color glyphs (e.g. emoji), including Apple’s SBIX table, and Microsoft’s COLR table (versions 0 and 1)
+* Support for color glyphs (e.g. emoji), including Apple’s SBIX, Microsoft’s COLR (versions 0 and 1) and Google’s CBDT table
 * Support for AAT variation glyphs, allowing for nearly infinite design control over weight, width, and other axes.
 * Font subsetting support - create a new font including only the specified glyphs
 
@@ -273,11 +273,11 @@ Renders the glyph to the given graphics context, at the specified font size.
 
 ### Color glyphs (e.g. emoji)
 
-Fontkit has support for several different color emoji font formats. Currently, these include Apple’s SBIX table (as used by the “Apple Color Emoji” font), and Microsoft’s COLR table in versions 0 and 1. [Here](https://web.archive.org/web/20180718014648/http://blog.symbolset.com/multicolor-fonts) is an overview of the various color font formats out there.
+Fontkit has support for several different color emoji font formats. These are Apple’s SBIX table (as used by the “Apple Color Emoji” font), Microsoft’s COLR table in versions 0 and 1, and Google’s CBDT table (as used by “Noto Color Emoji” on Android). [Here](https://web.archive.org/web/20180718014648/http://blog.symbolset.com/multicolor-fonts) is an overview of the various color font formats out there.
 
 #### `glyph.getImageForSize(size)`
 
-For SBIX glyphs, which are bitmap based, this returns an object containing some properties about the image, along with the image data itself (usually PNG).
+For SBIX and CBDT glyphs, which are bitmap based, this returns an object with the image data itself as `data` (usually PNG), its `type`, the `ppem` it is made for, and the position of its lower left corner in pixels at that size as `originX` and `originY`. It is `null` for glyphs without an image.
 
 #### `glyph.layers`
 

@@ -20,6 +20,7 @@ let CodeOffsetPair = new r.Struct({
   offset: r.uint16,
 });
 
+// The offset arrays have one entry more than glyphs, where the last one ends:
 let IndexSubtable = new r.VersionedStruct(r.uint16, {
   header: {
     imageFormat: r.uint16,
@@ -29,7 +30,7 @@ let IndexSubtable = new r.VersionedStruct(r.uint16, {
   1: {
     offsetArray: new r.Array(
       r.uint32,
-      (t) => t.parent.lastGlyphIndex - t.parent.firstGlyphIndex + 1,
+      (t) => t.parent.lastGlyphIndex - t.parent.firstGlyphIndex + 2,
     ),
   },
 
@@ -41,7 +42,7 @@ let IndexSubtable = new r.VersionedStruct(r.uint16, {
   3: {
     offsetArray: new r.Array(
       r.uint16,
-      (t) => t.parent.lastGlyphIndex - t.parent.firstGlyphIndex + 1,
+      (t) => t.parent.lastGlyphIndex - t.parent.firstGlyphIndex + 2,
     ),
   },
 
@@ -58,18 +59,24 @@ let IndexSubtable = new r.VersionedStruct(r.uint16, {
   },
 });
 
+// In a struct of its own, as the offsets of the subtables start at the array:
 let IndexSubtableArray = new r.Struct({
-  firstGlyphIndex: r.uint16,
-  lastGlyphIndex: r.uint16,
-  subtable: new r.Pointer(r.uint32, IndexSubtable),
+  tables: new r.Array(
+    new r.Struct({
+      firstGlyphIndex: r.uint16,
+      lastGlyphIndex: r.uint16,
+      subtable: new r.Pointer(r.uint32, IndexSubtable, { type: 'parent' }),
+    }),
+    (t) => t.parent.numberOfIndexSubTables,
+  ),
 });
 
 let BitmapSizeTable = new r.Struct({
-  indexSubTableArray: new r.Pointer(
-    r.uint32,
-    new r.Array(IndexSubtableArray, 1),
-    { type: 'parent' },
-  ),
+  // Lazy, as its length only follows after it:
+  indexSubTableArray: new r.Pointer(r.uint32, IndexSubtableArray, {
+    type: 'parent',
+    lazy: true,
+  }),
   indexTablesSize: r.uint32,
   numberOfIndexSubTables: r.uint32,
   colorRef: r.uint32,

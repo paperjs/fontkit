@@ -221,7 +221,7 @@ export interface GlyphPosition {
  */
 export interface Glyph {
   /** The glyph's outline or color format, undefined in fonts with only bitmaps */
-  type?: 'TTF' | 'CFF' | 'WOFF2' | 'SBIX' | 'COLR';
+  type?: 'TTF' | 'CFF' | 'WOFF2' | 'SBIX' | 'COLR' | 'CBDT';
 
   /** the glyph id in the font */
   id: number;
@@ -293,8 +293,8 @@ export interface Glyph {
   getPaint(options?: { palette?: number }): Paint | null;
 
   /**
-   * For SBIX glyphs, which are bitmap based, the image for the given size (usually PNG data),
-   * or null if the glyph has no image.
+   * For SBIX and CBDT glyphs, which are bitmap based, the image for the given size (usually PNG
+   * data), or null if the glyph has no image.
    */
   getImageForSize?(size: number): SBIXImage | null;
 }
@@ -415,10 +415,13 @@ export type CompositeMode =
   | 'color'
   | 'luminosity';
 
-/** A bitmap image of an SBIX glyph */
+/** A bitmap image of an SBIX or CBDT glyph */
 export interface SBIXImage {
+  /** The position of the image's lower left corner, in pixels at the size of the image */
   originX: number;
   originY: number;
+  /** The font size that the image is made for, in pixels */
+  ppem: number;
   /** The image format, such as `png ` */
   type: string;
   data: Uint8Array;
