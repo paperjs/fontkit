@@ -342,6 +342,16 @@ describe('glyphs', function () {
       let glyph = font.glyphsForString('😜')[0];
       return assert.equal(glyph.name, 'stuckouttonguewinkingeye');
     });
+
+    it('should get an image below and left of the origin', function () {
+      let font = fontkit.openSync(
+        new URL('data/sbix-offsets.ttf', import.meta.url),
+      );
+      let { originX, originY } = font
+        .glyphForCodePoint(0x61)
+        .getImageForSize(20);
+      assert.deepEqual([originX, originY], [-2, -4]);
+    });
   });
 
   describe('COLR glyphs with composite layers', function () {

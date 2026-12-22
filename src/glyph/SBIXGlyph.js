@@ -2,8 +2,8 @@ import TTFGlyph from './TTFGlyph';
 import * as r from 'restructure';
 
 let SBIXImage = new r.Struct({
-  originX: r.uint16,
-  originY: r.uint16,
+  originX: r.int16,
+  originY: r.int16,
   type: new r.String(4),
   data: new r.Buffer((t) => t.parent.buflen - t._currentOffset),
 });

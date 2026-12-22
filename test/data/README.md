@@ -4,6 +4,8 @@ fonts are included in the subfolders for each family, along with the font files 
 
 `symbol-cmap.ttf` is a synthetic fixture made with fontTools' FontBuilder from rectangular glyphs. Its only cmap subtables are a Windows symbol (3,0) format 4 subtable, which maps U+0041, U+F020, U+F041, U+F061, U+F0FF and U+F100 to glyphs of their own, and a format 14 subtable, which maps the variation sequence U+F061 U+FE00 to the distinct glyph `a.symbol.vs`.
 
+`sbix-offsets.ttf` is a synthetic fixture made with fontTools' FontBuilder from square glyphs. Its `a` has an SBIX image of 16 by 16 pixels at 20 pixels per em, red above and blue below, that starts 2 pixels left of and 4 below the origin.
+
 `symbol-unicode-cmap.ttf` is a synthetic fixture made the same way. Its Windows symbol (3,0) subtable maps U+F020 and U+F061, and its Windows Unicode (3,1) subtable maps U+0020, U+0061 and U+0062, with U+0061 going to a different glyph than U+F061.
 
 `vertical-advances.ttc` is a synthetic fixture made with fontTools from rectangular glyphs. Its two faces have a weight axis from 400 to 800. The TrueType face uses glyph indices for VVAR advances. The CFF2 face maps A and C to the same delta and B to the opposite delta.

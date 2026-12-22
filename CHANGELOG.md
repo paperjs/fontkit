@@ -3,6 +3,7 @@
 ### Unreleased
 
 - Remove hidden default ignorables from the glyphs of fonts without a space glyph, like HarfBuzz, instead of drawing `.notdef` for them, such as for the variation selector of an emoji in Twemoji
+- Read the origins of SBIX images as signed numbers, so images that start below or left of the origin are no longer placed far off
 - Skip default ignorables such as soft hyphens when matching lookups, like HarfBuzz, so kerning and ligatures apply across them, keeping joiners in GSUB only where the shaper's features need them and a combining grapheme joiner only where it blocks mark reordering, and zero the offsets of hidden ones
 - Read glyph advance widths and left side bearings from transformed WOFF2 horizontal metrics (#466).
 - Keep the rest of the name table when a record uses an unknown platformID, such as the custom platform 4, instead of discarding every name.
