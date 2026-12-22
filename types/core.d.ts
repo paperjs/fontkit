@@ -121,6 +121,14 @@ export interface Font {
   getAvailableFeatures(script: string | string[], language: string): string[];
 
   /**
+   * Returns the SVG document that draws the glyph, or null if the font has none for it.
+   * The glyph is the element with the id `glyph` followed by the glyph id, as a document can hold
+   * several glyphs. Its coordinates are font units with y pointing down, and the baseline at 0.
+   * Throws if the document is compressed and no decoder is registered, see `registerGzipDecoder()`.
+   */
+  getSvgDocument(glyphId: number): string | null;
+
+  /**
    * Returns a Subset for this font.
    */
   createSubset(): Subset;
@@ -681,6 +689,14 @@ export function registerFormat(format: {
 export function registerShaper(
   shaper: typeof DefaultShaper,
   scripts?: string[],
+): void;
+
+/**
+ * Registers the function that decodes gzip data, such as `gunzipSync` from `fflate` or `node:zlib`.
+ * `getSvgDocument()` needs it for compressed documents. Importing `fontkit` registers one.
+ */
+export function registerGzipDecoder(
+  decoder: (data: Uint8Array) => Uint8Array,
 ): void;
 
 /** The BCP-47 language code that fonts use to look up names, unless they set their own */

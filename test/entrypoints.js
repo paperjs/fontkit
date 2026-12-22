@@ -150,7 +150,7 @@ describe('package entry points', function () {
           `
       const core = await loadModule('core');
       assert.deepEqual(Object.keys(core), [
-        'create', 'defaultLanguage', 'logErrors', 'registerFormat', 'registerShaper', 'setDefaultLanguage'
+        'create', 'defaultLanguage', 'logErrors', 'registerFormat', 'registerGzipDecoder', 'registerShaper', 'setDefaultLanguage'
       ]);
       assert.equal(core.defaultLanguage, 'en');
       assert.equal(core.logErrors, false);
@@ -189,6 +189,23 @@ describe('package entry points', function () {
           );
         });
       }
+
+      it('should decode compressed SVG glyphs only with a registered decoder', function () {
+        return runModule(
+          platform,
+          `
+      const { gunzipSync } = await import('node:zlib');
+      const core = await loadModule('core');
+      const { TTFFont } = await loadModule('formats/TTFFont');
+      core.registerFormat(TTFFont);
+      const font = core.create(readFont('data/svg.ttf'));
+      assert.match(font.getSvgDocument(1), /^<svg /);
+      assert.throws(() => font.getSvgDocument(3), /registerGzipDecoder/);
+      core.registerGzipDecoder(gunzipSync);
+      assert.match(font.getSvgDocument(3), /^<svg /);
+    `,
+        );
+      });
 
       it('should import named shapers without registering them and register every declared script explicitly', function () {
         return runModule(

@@ -1,5 +1,6 @@
 import { DecodeStream } from 'restructure';
 
+export { registerGzipDecoder } from './compression/gzip';
 export { registerShaper } from './opentype/shapers';
 
 export let logErrors = false;

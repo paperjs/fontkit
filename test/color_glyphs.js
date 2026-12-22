@@ -249,4 +249,23 @@ describe('color glyphs', function () {
       assert.deepEqual(getBounds(glyph.bbox), [0, 0, 100, 100]);
     });
   });
+
+  describe('SVG documents', function () {
+    let font = open('svg');
+
+    it('should get the document of a glyph, also when shared', function () {
+      let document = font.getSvgDocument(1);
+      assert.match(document, /^<svg .*id="glyph1".*id="glyph2".*<\/svg>$/);
+      assert.equal(font.getSvgDocument(2), document);
+    });
+
+    it('should get a compressed document', function () {
+      assert.match(font.getSvgDocument(3), /^<svg .*id="glyph3".*<\/svg>$/);
+    });
+
+    it('should get null for glyphs and fonts without a document', function () {
+      assert.equal(font.getSvgDocument(4), null);
+      assert.equal(open('colr-v1').getSvgDocument(1), null);
+    });
+  });
 });

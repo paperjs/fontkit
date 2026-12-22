@@ -1,7 +1,7 @@
-import { inflateRawSync, brotliDecompressSync } from 'node:zlib';
+import { gunzipSync, inflateRawSync, brotliDecompressSync } from 'node:zlib';
 
 export function inflateSync(buffer) {
   return inflateRawSync(buffer);
 }
 
-export { brotliDecompressSync };
+export { gunzipSync, brotliDecompressSync };

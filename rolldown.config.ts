@@ -52,6 +52,10 @@ function createConfig(platform: 'node' | 'browser') {
             name: 'default-shaper',
             test: /[\\/]opentype[\\/]shapers[\\/](DefaultShaper|index)\.js$/,
           },
+          {
+            name: 'gzip',
+            test: /[\\/]compression[\\/]gzip\.js$/,
+          },
         ],
       },
     },

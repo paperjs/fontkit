@@ -1,5 +1,6 @@
 import * as r from 'restructure';
 import { cache } from './cache';
+import { decodeGzip } from './compression/gzip';
 import { logErrors, defaultLanguage } from './core';
 import Directory from './tables/directory';
 import tables from './tables';
@@ -475,6 +476,31 @@ export class TTFFont {
     }
 
     return this._glyphsByCharacters[key];
+  }
+
+  /**
+   * Returns the SVG document that draws the glyph, or null if the font has
+   * none for it. The glyph is the element with the id `glyph` followed by the
+   * glyph id, as a document can hold several glyphs. Its coordinates are font
+   * units with y pointing down, and the baseline at 0.
+   *
+   * @param {number} glyphId
+   * @return {string}
+   */
+  getSvgDocument(glyphId) {
+    let record = this['SVG ']?.svgDocumentList?.documentRecords.find(
+      ({ startGlyphID, endGlyphID }) =>
+        startGlyphID <= glyphId && glyphId <= endGlyphID,
+    );
+    if (record) {
+      let { svgDoc } = record;
+      let isCompressed = svgDoc[0] === 0x1f && svgDoc[1] === 0x8b;
+      return new TextDecoder().decode(
+        isCompressed ? decodeGzip(svgDoc) : svgDoc,
+      );
+    } else {
+      return null;
+    }
   }
 
   /**

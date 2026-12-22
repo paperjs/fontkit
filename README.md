@@ -15,7 +15,7 @@ Fontkit is an advanced font engine for Node and the browser, used by [PDFKit](ht
 * Apple Advanced Typography (AAT) glyph substitution features (morx table)
 * Support for getting glyph vector paths and converting them to SVG paths, or rendering them to a graphics context
 * Supports TrueType (glyf) and PostScript (CFF) outlines
-* Support for color glyphs (e.g. emoji), including Apple’s SBIX, Microsoft’s COLR (versions 0 and 1) and Google’s CBDT table
+* Support for color glyphs (e.g. emoji), including Apple’s SBIX, Microsoft’s COLR (versions 0 and 1), Google’s CBDT and the SVG table
 * Support for AAT variation glyphs, allowing for nearly infinite design control over weight, width, and other axes.
 * Font subsetting support - create a new font including only the specified glyphs
 
@@ -67,7 +67,7 @@ The available format modules are `fontkit/formats/TTFFont` (TrueType and OpenTyp
 
 Additional exports in generated format and shaper modules are internal implementation details and are not part of the public API.
 
-`fontkit/core` provides `create`, `registerFormat`, `registerShaper`, `defaultLanguage`, `setDefaultLanguage`, and `logErrors`, without registering formats or including filesystem helpers. Within each platform, the core and default entries share the same format and shaper registries and language settings; importing `fontkit` also registers its defaults for users of `fontkit/core`.
+`fontkit/core` provides `create`, `registerFormat`, `registerShaper`, `registerGzipDecoder`, `defaultLanguage`, `setDefaultLanguage`, and `logErrors`, without registering formats or including filesystem helpers. Within each platform, the core and default entries share the same format and shaper registries and language settings; importing `fontkit` also registers its defaults for users of `fontkit/core`.
 
 The same import paths select separate Node and browser builds. Node uses native zlib decompression, while browsers use `fflate` and `brotli`. The two builds have independent format and shaper registries and language settings.
 
@@ -114,6 +114,19 @@ class CustomShaper extends DefaultShaper {
 }
 
 registerShaper(CustomShaper);
+```
+
+## Decoding compressed SVG glyphs
+
+### `fontkit.registerGzipDecoder(decoder)`
+
+Registers the function that decodes the gzip data of compressed SVG glyphs. Importing `fontkit` registers one. With only `fontkit/core`, `font.getSvgDocument()` throws for compressed documents until you register your own:
+
+```javascript
+import { registerGzipDecoder } from 'fontkit/core';
+import { gunzipSync } from 'fflate';
+
+registerGzipDecoder(gunzipSync);
 ```
 
 ## API
@@ -273,7 +286,7 @@ Renders the glyph to the given graphics context, at the specified font size.
 
 ### Color glyphs (e.g. emoji)
 
-Fontkit has support for several different color emoji font formats. These are Apple’s SBIX table (as used by the “Apple Color Emoji” font), Microsoft’s COLR table in versions 0 and 1, and Google’s CBDT table (as used by “Noto Color Emoji” on Android). [Here](https://web.archive.org/web/20180718014648/http://blog.symbolset.com/multicolor-fonts) is an overview of the various color font formats out there.
+Fontkit has support for several different color emoji font formats. These are Apple’s SBIX table (as used by the “Apple Color Emoji” font), Microsoft’s COLR table in versions 0 and 1, Google’s CBDT table (as used by “Noto Color Emoji” on Android), and the SVG table. [Here](https://web.archive.org/web/20180718014648/http://blog.symbolset.com/multicolor-fonts) is an overview of the various color font formats out there.
 
 #### `glyph.getImageForSize(size)`
 
@@ -300,6 +313,10 @@ For COLR glyphs of both versions, this returns what the glyph paints as a tree o
 Gradients have `stops` with an `offset`, `color` and `alpha`, and `extend`, which is `pad`, `repeat` or `reflect`.
 
 `glyph.render(ctx, size)` draws these paints to a canvas context, with palette 0. Canvas can't repeat or reflect gradients, so there they continue with their end colors. To PDFKit documents it draws `glyph.layers`.
+
+#### `font.getSvgDocument(glyph_id)`
+
+For fonts with an SVG table, this returns the SVG document that draws the glyph as a string, or `null` if there is none. A document can hold several glyphs: each is the element with the id `glyph` followed by the glyph id. With only `fontkit/core`, compressed documents need a [registered decoder](#fontkitregistergzipdecoderdecoder).
 
 ## Path objects
 

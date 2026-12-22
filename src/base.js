@@ -1,4 +1,5 @@
-import { registerFormat, registerShaper } from './core';
+import { registerFormat, registerGzipDecoder, registerShaper } from './core';
+import { gunzipSync } from '#compression';
 import { TTFFont } from './TTFFont';
 import { WOFFFont } from './WOFFFont';
 import { WOFF2Font } from './WOFF2Font';
@@ -27,5 +28,8 @@ registerShaper(HangulShaper);
 registerShaper(HebrewShaper);
 registerShaper(MyanmarShaper);
 registerShaper(ThaiShaper);
+
+// Register the decoder for compressed SVG glyphs
+registerGzipDecoder(gunzipSync);
 
 export * from './core';

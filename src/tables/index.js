@@ -46,12 +46,14 @@ import EBLC from './EBLC';
 import sbix from './sbix';
 import COLR from './COLR';
 import CPAL from './CPAL';
+import SVG from './SVG';
 
 tables.EBLC = EBLC;
 tables.CBLC = tables.EBLC;
 tables.sbix = sbix;
 tables.COLR = COLR;
 tables.CPAL = CPAL;
+tables['SVG '] = SVG;
 
 // Advanced OpenType Tables
 import BASE from './BASE';

@@ -1,4 +1,4 @@
-import { inflateSync } from 'fflate';
+import { gunzipSync, inflateSync } from 'fflate';
 import { decompress as brotliDecompressSync } from 'brotli/decompress.js';
 
-export { inflateSync, brotliDecompressSync };
+export { gunzipSync, inflateSync, brotliDecompressSync };
