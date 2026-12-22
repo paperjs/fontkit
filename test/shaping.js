@@ -346,6 +346,26 @@ describe('shaping', function () {
       '561+530|61+1088|202+633|42+1064|3+0|68+530',
     );
 
+    test(
+      'should remove a default ignorable in a font without a space',
+      'colr-v1.ttf',
+      'b\uFE0Fc',
+      '3+1000|4+1000',
+    );
+
+    it('should remove the glyph infos of removed default ignorables', function () {
+      let font = fontkit.openSync(
+        new URL('data/shared-lookup.ttf', import.meta.url),
+      );
+      let { glyphs, positions, glyphInfos } = font.layout('a\uFE0Fb');
+      assert.deepEqual(
+        glyphInfos.map((info) => info.id),
+        glyphs.map((glyph) => glyph.id),
+      );
+      assert.equal(glyphs.length, 2);
+      assert.equal(positions.length, 2);
+    });
+
     // default-ignorables.ttf was built with fontTools from this feature file:
     //
     //   feature calt {

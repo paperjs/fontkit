@@ -86,7 +86,7 @@ export default class LayoutEngine {
     this.substitute(glyphRun);
     this.position(glyphRun);
 
-    this.hideDefaultIgnorables(glyphRun.glyphs, glyphRun.positions);
+    this.hideDefaultIgnorables(glyphRun);
 
     // Let the layout engine clean up any state it might have
     if (this.engine && this.engine.cleanup) {
@@ -151,9 +151,9 @@ export default class LayoutEngine {
     }
   }
 
-  hideDefaultIgnorables(glyphs, positions) {
+  hideDefaultIgnorables({ glyphs, positions, glyphInfos }) {
     let space = this.font.glyphForCodePoint(0x20);
-    for (let i = 0; i < glyphs.length; i++) {
+    for (let i = glyphs.length - 1; i >= 0; i--) {
       let glyph = glyphs[i];
       let codePoint = glyph.codePoints[0];
       // Like HarfBuzz, keep the ones that GSUB substituted, e.g. a soft hyphen
@@ -162,10 +162,17 @@ export default class LayoutEngine {
         isDefaultIgnorable(codePoint) &&
         glyph.id === this.font.glyphForCodePoint(codePoint).id
       ) {
-        glyphs[i] = this.font.getGlyph(space.id, glyph.codePoints);
-        positions[i].xAdvance = 0;
-        positions[i].yAdvance = 0;
-        positions[i].xOffset = 0;
+        if (space.id !== 0) {
+          glyphs[i] = this.font.getGlyph(space.id, glyph.codePoints);
+          positions[i].xAdvance = 0;
+          positions[i].yAdvance = 0;
+          positions[i].xOffset = 0;
+        } else {
+          // Without a space glyph to hide them, remove them, as HarfBuzz does:
+          glyphs.splice(i, 1);
+          positions.splice(i, 1);
+          glyphInfos?.splice(i, 1);
+        }
       }
     }
   }
