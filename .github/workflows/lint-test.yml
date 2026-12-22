@@ -1,6 +1,9 @@
 name: Lint and Test
 
-on: [pull_request]
+on:
+  pull_request:
+  push:
+    branches: [paperjs]
 
 permissions:
   contents: read
