@@ -44,6 +44,7 @@
 - Insert a dotted circle into vowel sequences that look like another vowel, such as आ followed by े, in the Indic and Universal shapers like HarfBuzz. The sequences come from Microsoft's IndicShapingInvalidCluster.txt (MIT).
 - Fix a stack overflow in `bbox` and `render` for glyphs of COLR fonts that have no color record, a crash for COLR version 1 fonts that have only paint records, which now fall back to their outlines, and a crash when subsetting COLR fonts.
 - Return a glyph with metrics and an empty path in fonts without outlines, such as bitmap-only emoji fonts, instead of crashing in `layout`.
+- Type each `PathCommand` by its command, so that checking `command` narrows `args` to the arguments of that command, such as six numbers for `bezierCurveTo` and none for `closePath`.
 
 ### [3.1.1] - 15-12-2026
 
