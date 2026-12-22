@@ -202,6 +202,14 @@ export default class Glyph {
   }
 
   /**
+   * Returns what a color glyph in the COLR table paints, or null for glyphs
+   * without such colors. See `COLRGlyph`.
+   */
+  getPaint() {
+    return null;
+  }
+
+  /**
    * Renders the glyph to the given graphics context, at the specified font size.
    * @param {CanvasRenderingContext2d} ctx
    * @param {number} size

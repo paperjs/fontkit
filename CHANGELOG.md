@@ -45,6 +45,9 @@
 - Fix a stack overflow in `bbox` and `render` for glyphs of COLR fonts that have no color record, a crash for COLR version 1 fonts that have only paint records, which now fall back to their outlines, and a crash when subsetting COLR fonts.
 - Return a glyph with metrics and an empty path in fonts without outlines, such as bitmap-only emoji fonts, instead of crashing in `layout`.
 - Type each `PathCommand` by its command, so that checking `command` narrows `args` to the arguments of that command, such as six numbers for `bezierCurveTo` and none for `closePath`.
+- Read COLR version 1 glyphs, and add `glyph.getPaint({ palette })`, which returns what a COLR glyph of either version paints as a tree, with gradients, transforms, composites and variations resolved (#298). Their bounding box is that of their paint.
+- Render COLR glyphs to canvas contexts, which failed before as only PDFKit has `fillColor()`.
+- Give glyphs without colors in COLR fonts, such as letters, their outline as `path`, instead of an empty one.
 
 ### [3.1.1] - 15-12-2026
 

@@ -277,6 +277,7 @@ export interface Glyph {
 
   /**
    * For COLR glyphs, an array of objects containing the glyph and color for each layer.
+   * Glyphs with only version 1 paints have their outline as the layer, see `getPaint()`.
    * Each layer has a `glyph` property with the glyph object and a `color` property with RGBA values,
    * or null for layers drawn in the foreground color, the color of the text.
    */
@@ -286,11 +287,133 @@ export interface Glyph {
   }>;
 
   /**
+   * For COLR glyphs of both versions, what the glyph paints, or null if the glyph has no
+   * colors. `palette` is the index of the color palette, by default 0.
+   */
+  getPaint(options?: { palette?: number }): Paint | null;
+
+  /**
    * For SBIX glyphs, which are bitmap based, the image for the given size (usually PNG data),
    * or null if the glyph has no image.
    */
   getImageForSize?(size: number): SBIXImage | null;
 }
+
+/** A color of a palette, with components from 0 to 255, or null for the foreground color */
+export type PaintColor = {
+  red: number;
+  green: number;
+  blue: number;
+  alpha: number;
+} | null;
+
+export interface GradientStop {
+  /** The position on the gradient, which can be outside of 0 to 1 */
+  offset: number;
+  color: PaintColor;
+  /** The opacity from 0 to 1, on top of the color's own alpha */
+  alpha: number;
+}
+
+export interface Gradient {
+  /** How the gradient continues beyond its stops */
+  extend: 'pad' | 'repeat' | 'reflect';
+  /** The stops, sorted by their offset */
+  stops: GradientStop[];
+}
+
+/**
+ * What a COLR glyph paints, as a tree. Coordinates are in font units, with y pointing up.
+ * Variations and references to other color glyphs are resolved.
+ */
+export type Paint =
+  /** Paints on top of each other, the first at the bottom */
+  | { type: 'layers'; layers: Paint[] }
+  /** A paint inside the outline of a glyph */
+  | { type: 'glyph'; glyph: Glyph; paint: Paint }
+  /** A paint inside a rectangle */
+  | { type: 'clip'; bbox: BBOX; paint: Paint }
+  /** A transformed paint, with the matrix in the order of the canvas API */
+  | {
+      type: 'transform';
+      transform: [
+        xx: number,
+        yx: number,
+        xy: number,
+        yy: number,
+        dx: number,
+        dy: number,
+      ];
+      paint: Paint;
+    }
+  /** Two paints, combined in a mode with the names of the canvas API */
+  | {
+      type: 'composite';
+      mode: CompositeMode;
+      source: Paint;
+      backdrop: Paint;
+    }
+  /** A color, with an opacity from 0 to 1 on top of the color's own alpha */
+  | { type: 'solid'; color: PaintColor; alpha: number }
+  /** A gradient from the first to the second point, whose colors run parallel to the line from the first to the third */
+  | ({
+      type: 'linearGradient';
+      x0: number;
+      y0: number;
+      x1: number;
+      y1: number;
+      x2: number;
+      y2: number;
+    } & Gradient)
+  /** A gradient between two circles */
+  | ({
+      type: 'radialGradient';
+      x0: number;
+      y0: number;
+      radius0: number;
+      x1: number;
+      y1: number;
+      radius1: number;
+    } & Gradient)
+  /** A gradient around a center, with counter-clockwise angles in radians from the x-axis */
+  | ({
+      type: 'sweepGradient';
+      centerX: number;
+      centerY: number;
+      startAngle: number;
+      endAngle: number;
+    } & Gradient);
+
+/** The composite modes of the canvas API, and two that it has no name for: 'clear' and 'destination' */
+export type CompositeMode =
+  | 'clear'
+  | 'copy'
+  | 'destination'
+  | 'source-over'
+  | 'destination-over'
+  | 'source-in'
+  | 'destination-in'
+  | 'source-out'
+  | 'destination-out'
+  | 'source-atop'
+  | 'destination-atop'
+  | 'xor'
+  | 'lighter'
+  | 'screen'
+  | 'overlay'
+  | 'darken'
+  | 'lighten'
+  | 'color-dodge'
+  | 'color-burn'
+  | 'hard-light'
+  | 'soft-light'
+  | 'difference'
+  | 'exclusion'
+  | 'multiply'
+  | 'hue'
+  | 'saturation'
+  | 'color'
+  | 'luminosity';
 
 /** A bitmap image of an SBIX glyph */
 export interface SBIXImage {

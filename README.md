@@ -15,7 +15,7 @@ Fontkit is an advanced font engine for Node and the browser, used by [PDFKit](ht
 * Apple Advanced Typography (AAT) glyph substitution features (morx table)
 * Support for getting glyph vector paths and converting them to SVG paths, or rendering them to a graphics context
 * Supports TrueType (glyf) and PostScript (CFF) outlines
-* Support for color glyphs (e.g. emoji), including Apple’s SBIX table, and Microsoft’s COLR table
+* Support for color glyphs (e.g. emoji), including Apple’s SBIX table, and Microsoft’s COLR table (versions 0 and 1)
 * Support for AAT variation glyphs, allowing for nearly infinite design control over weight, width, and other axes.
 * Font subsetting support - create a new font including only the specified glyphs
 
@@ -273,7 +273,7 @@ Renders the glyph to the given graphics context, at the specified font size.
 
 ### Color glyphs (e.g. emoji)
 
-Fontkit has support for several different color emoji font formats. Currently, these include Apple’s SBIX table (as used by the “Apple Color Emoji” font), and Microsoft’s COLR table (supported by Windows 8.1). [Here](https://web.archive.org/web/20180718014648/http://blog.symbolset.com/multicolor-fonts) is an overview of the various color font formats out there.
+Fontkit has support for several different color emoji font formats. Currently, these include Apple’s SBIX table (as used by the “Apple Color Emoji” font), and Microsoft’s COLR table in versions 0 and 1. [Here](https://web.archive.org/web/20180718014648/http://blog.symbolset.com/multicolor-fonts) is an overview of the various color font formats out there.
 
 #### `glyph.getImageForSize(size)`
 
@@ -281,7 +281,25 @@ For SBIX glyphs, which are bitmap based, this returns an object containing some 
 
 #### `glyph.layers`
 
-For COLR glyphs, which are vector based, this returns an array of objects representing the glyphs and colors for each layer in render order. The color of a layer is `null` when the font draws it in the foreground color, the color of the text.
+For COLR glyphs, which are vector based, this returns an array of objects representing the glyphs and colors for each layer in render order. The color of a layer is `null` when the font draws it in the foreground color, the color of the text. Glyphs with only COLR version 1 paints have their outline as the one layer.
+
+#### `glyph.getPaint({ palette = 0 })`
+
+For COLR glyphs of both versions, this returns what the glyph paints as a tree of plain objects, or `null` if the glyph has no colors. The coordinates are in font units with y pointing up. Variations and references to other glyphs are resolved. Each object has a `type`:
+
+- `layers`: the paints in `layers`, on top of each other
+- `glyph`: the `paint` inside the outline of `glyph`
+- `clip`: the `paint` inside the rectangle `bbox`
+- `transform`: the `paint` transformed by the six numbers in `transform`, in the order of the canvas API
+- `composite`: the `source` on the `backdrop`, in a `mode` with the names of the canvas API, or `clear` or `destination`
+- `solid`: a `color` as in `glyph.layers`, with an opacity `alpha` from 0 to 1 on top of its own
+- `linearGradient`, with the points `x0`, `y0`, `x1`, `y1`, `x2`, `y2`
+- `radialGradient`, with the circles `x0`, `y0`, `radius0` and `x1`, `y1`, `radius1`
+- `sweepGradient`, with `centerX`, `centerY`, `startAngle` and `endAngle`, counter-clockwise in radians
+
+Gradients have `stops` with an `offset`, `color` and `alpha`, and `extend`, which is `pad`, `repeat` or `reflect`.
+
+`glyph.render(ctx, size)` draws these paints to a canvas context, with palette 0. Canvas can't repeat or reflect gradients, so there they continue with their end colors. To PDFKit documents it draws `glyph.layers`.
 
 ## Path objects
 

@@ -382,13 +382,13 @@ describe('glyphs', function () {
   });
 
   describe('COLR glyphs with only paint records', function () {
-    it('should fall back to the outline', function () {
+    it('should have the bounds of their paint, and their outline as the layer', function () {
       let font = fontkit.openSync(
         new URL('data/colr-paint.ttf', import.meta.url),
       );
       let [glyph] = font.layout('❤').glyphs;
       let { minX, minY, maxX, maxY } = glyph.bbox;
-      assert.deepEqual([minX, minY, maxX, maxY], [0, 0, 200, 200]);
+      assert.deepEqual([minX, minY, maxX, maxY], [10, 20, 110, 120]);
       assert.equal(glyph.layers.length, 1);
     });
   });

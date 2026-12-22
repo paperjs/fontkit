@@ -68,40 +68,9 @@ let VarColorLine = new r.Struct({
   colorStops: new r.Array(VarColorStop, 'numStops'),
 });
 
-// Porter-Duff Composition modes, used in PaintComposite
-export let CompositionMode = {
-  CLEAR: 0,
-  SRC: 1,
-  DEST: 2,
-  SRC_OVER: 3,
-  DEST_OVER: 4,
-  SRC_IN: 5,
-  DEST_IN: 6,
-  SRC_OUT: 7,
-  DEST_OUT: 8,
-  SRC_ATOP: 9,
-  DEST_ATOP: 10,
-  XOR: 11,
-  PLUS: 12,
-  SCREEN: 13,
-  OVERLAY: 14,
-  DARKEN: 15,
-  LIGHTEN: 16,
-  COLOR_DODGE: 17,
-  COLOR_BURN: 18,
-  HARD_LIGHT: 19,
-  SOFT_LIGHT: 20,
-  DIFFERENCE: 21,
-  EXCLUSION: 22,
-  MULTIPLY: 23,
-  HSL_HUE: 24,
-  HSL_SATURATION: 25,
-  HSL_COLOR: 26,
-  HSL_LUMINOSITY: 27,
-};
-
 // The Paint table is format-switching rather than version-switching, but
-// we use the VersionedStruct functionality to achieve what we want.
+// we use the VersionedStruct functionality to achieve what we want. Paints are
+// lazy, as tables of large fonts have thousands, and can share or repeat them.
 var Paint = new r.VersionedStruct(r.uint8, {});
 // Declare first, then fill the version, to allow for self-use.
 Paint.versions = {
@@ -183,7 +152,7 @@ Paint.versions = {
   },
   // PaintGlyph
   10: {
-    paint: new r.Pointer(r.uint24, Paint), // Paint table.
+    paint: new r.Pointer(r.uint24, Paint, { lazy: true }), // Paint table.
     glyphID: r.uint16, // Glyph ID for the source outline.
   },
   // PaintColrGlyph
@@ -192,43 +161,43 @@ Paint.versions = {
   },
   // PaintTransform
   12: {
-    paint: new r.Pointer(r.uint24, Paint), // Paint table.
+    paint: new r.Pointer(r.uint24, Paint, { lazy: true }), // Paint table.
     transform: new r.Pointer(r.uint24, Affine2x3), // Transformation.
   },
   // PaintVarTransform
   13: {
-    paint: new r.Pointer(r.uint24, Paint), // Paint table.
+    paint: new r.Pointer(r.uint24, Paint, { lazy: true }), // Paint table.
     transform: new r.Pointer(r.uint24, VarAffine2x3), // Variable transformation.
   },
   // PaintTranslate
   14: {
-    paint: new r.Pointer(r.uint24, Paint), // Paint table.
+    paint: new r.Pointer(r.uint24, Paint, { lazy: true }), // Paint table.
     dx: FWORD, // Translation in x direction.
     dy: FWORD, // Translation in y direction.
   },
   // PaintVarTranslate
   15: {
-    paint: new r.Pointer(r.uint24, Paint), // Paint table.
+    paint: new r.Pointer(r.uint24, Paint, { lazy: true }), // Paint table.
     dx: FWORD, // Translation in x direction.
     dy: FWORD, // Translation in y direction.
     varIndexBase: r.uint32, // Base index into DeltaSetIndexMap.
   },
   // PaintScale
   16: {
-    paint: new r.Pointer(r.uint24, Paint), // Paint table.
+    paint: new r.Pointer(r.uint24, Paint, { lazy: true }), // Paint table.
     scaleX: F2DOT14, // Scale factor in x direction.
     scaleY: F2DOT14, // Scale factor in y direction.
   },
   // PaintVarScale
   17: {
-    paint: new r.Pointer(r.uint24, Paint), // Paint table.
+    paint: new r.Pointer(r.uint24, Paint, { lazy: true }), // Paint table.
     scaleX: F2DOT14, // Scale factor in x direction.
     scaleY: F2DOT14, // Scale factor in y direction.
     varIndexBase: r.uint32, // Base index into DeltaSetIndexMap.
   },
   // PaintScaleAroundCenter
   18: {
-    paint: new r.Pointer(r.uint24, Paint), // Paint table.
+    paint: new r.Pointer(r.uint24, Paint, { lazy: true }), // Paint table.
     scaleX: F2DOT14, // Scale factor in x direction.
     scaleY: F2DOT14, // Scale factor in y direction.
     centerX: FWORD, // x coordinate for the center of scaling.
@@ -236,7 +205,7 @@ Paint.versions = {
   },
   // PaintVarScaleAroundCenter
   19: {
-    paint: new r.Pointer(r.uint24, Paint), // Paint table.
+    paint: new r.Pointer(r.uint24, Paint, { lazy: true }), // Paint table.
     scaleX: F2DOT14, // Scale factor in x direction.
     scaleY: F2DOT14, // Scale factor in y direction.
     centerX: FWORD, // x coordinate for the center of scaling.
@@ -245,25 +214,25 @@ Paint.versions = {
   },
   // PaintScaleUniform
   20: {
-    paint: new r.Pointer(r.uint24, Paint), // Paint table.
+    paint: new r.Pointer(r.uint24, Paint, { lazy: true }), // Paint table.
     scale: F2DOT14, // Scale factor in x and y directions.
   },
   // PaintVarScaleUniform
   21: {
-    paint: new r.Pointer(r.uint24, Paint), // Paint table.
+    paint: new r.Pointer(r.uint24, Paint, { lazy: true }), // Paint table.
     scale: F2DOT14, // Scale factor in x and y directions.
     varIndexBase: r.uint32, // Base index into DeltaSetIndexMap.
   },
   // PaintScaleUniformAroundCenter
   22: {
-    paint: new r.Pointer(r.uint24, Paint), // Paint table.
+    paint: new r.Pointer(r.uint24, Paint, { lazy: true }), // Paint table.
     scale: F2DOT14, // Scale factor in x and y directions.
     centerX: FWORD, // x coordinate for the center of scaling.
     centerY: FWORD, // y coordinate for the center of scaling.
   },
   // PaintVarScaleUniformAroundCenter
   23: {
-    paint: new r.Pointer(r.uint24, Paint), // Paint table.
+    paint: new r.Pointer(r.uint24, Paint, { lazy: true }), // Paint table.
     scale: F2DOT14, // Scale factor in x and y directions.
     centerX: FWORD, // x coordinate for the center of scaling.
     centerY: FWORD, // y coordinate for the center of scaling.
@@ -271,25 +240,25 @@ Paint.versions = {
   },
   // PaintRotate
   24: {
-    paint: new r.Pointer(r.uint24, Paint), // Paint table.
+    paint: new r.Pointer(r.uint24, Paint, { lazy: true }), // Paint table.
     angle: F2DOT14, // Rotation angle, 180° in counter-clockwise degrees per 1.0 of value
   },
   // PaintVarRotate
   25: {
-    paint: new r.Pointer(r.uint24, Paint), // Paint table.
+    paint: new r.Pointer(r.uint24, Paint, { lazy: true }), // Paint table.
     angle: F2DOT14, // Rotation angle, 180° in counter-clockwise degrees per 1.0 of value
     varIndexBase: r.uint32, // Base index into DeltaSetIndexMap.
   },
   // PaintRotateAroundCenter
   26: {
-    paint: new r.Pointer(r.uint24, Paint), // Paint table.
+    paint: new r.Pointer(r.uint24, Paint, { lazy: true }), // Paint table.
     angle: F2DOT14, // Rotation angle, 180° in counter-clockwise degrees per 1.0 of value
     centerX: FWORD, // x coordinate for the center of scaling.
     centerY: FWORD, // y coordinate for the center of scaling.
   },
   // PaintVarRotateAroundCenter
   27: {
-    paint: new r.Pointer(r.uint24, Paint), // Paint table.
+    paint: new r.Pointer(r.uint24, Paint, { lazy: true }), // Paint table.
     angle: F2DOT14, // Rotation angle, 180° in counter-clockwise degrees per 1.0 of value
     centerX: FWORD, // x coordinate for the center of scaling.
     centerY: FWORD, // y coordinate for the center of scaling.
@@ -297,20 +266,20 @@ Paint.versions = {
   },
   // PaintSkew
   28: {
-    paint: new r.Pointer(r.uint24, Paint), // Paint table.
+    paint: new r.Pointer(r.uint24, Paint, { lazy: true }), // Paint table.
     xSkewAngle: F2DOT14, // Angle of skew in the direction of the x-axis, 180° in counter-clockwise degrees per 1.0 of value.
     ySkewAngle: F2DOT14, // Angle of skew in the direction of the y-axis, 180° in counter-clockwise degrees per 1.0 of value.
   },
   // PaintVarSkew
   29: {
-    paint: new r.Pointer(r.uint24, Paint), // Paint table.
+    paint: new r.Pointer(r.uint24, Paint, { lazy: true }), // Paint table.
     xSkewAngle: F2DOT14, // Angle of skew in the direction of the x-axis, 180° in counter-clockwise degrees per 1.0 of value.
     ySkewAngle: F2DOT14, // Angle of skew in the direction of the y-axis, 180° in counter-clockwise degrees per 1.0 of value.
     varIndexBase: r.uint32, // Base index into DeltaSetIndexMap.
   },
   // PaintSkewAroundCenter
   30: {
-    paint: new r.Pointer(r.uint24, Paint), // Paint table.
+    paint: new r.Pointer(r.uint24, Paint, { lazy: true }), // Paint table.
     xSkewAngle: F2DOT14, // Angle of skew in the direction of the x-axis, 180° in counter-clockwise degrees per 1.0 of value.
     ySkewAngle: F2DOT14, // Angle of skew in the direction of the y-axis, 180° in counter-clockwise degrees per 1.0 of value.
     centerX: FWORD, // x coordinate for the center of scaling.
@@ -318,7 +287,7 @@ Paint.versions = {
   },
   // PaintVarSkewAroundCenter
   31: {
-    paint: new r.Pointer(r.uint24, Paint), // Paint table.
+    paint: new r.Pointer(r.uint24, Paint, { lazy: true }), // Paint table.
     xSkewAngle: F2DOT14, // Angle of skew in the direction of the x-axis, 180° in counter-clockwise degrees per 1.0 of value.
     ySkewAngle: F2DOT14, // Angle of skew in the direction of the y-axis, 180° in counter-clockwise degrees per 1.0 of value.
     centerX: FWORD, // x coordinate for the center of scaling.
@@ -327,15 +296,15 @@ Paint.versions = {
   },
   // PaintComposite
   32: {
-    sourcePaint: new r.Pointer(r.uint24, Paint), // Source paint table.
+    sourcePaint: new r.Pointer(r.uint24, Paint, { lazy: true }), // Source paint table.
     compositeMode: r.uint8, // A CompositeMode enumeration value.
-    backdropPaint: new r.Pointer(r.uint24, Paint), // Backdrop paint table.
+    backdropPaint: new r.Pointer(r.uint24, Paint, { lazy: true }), // Backdrop paint table.
   },
 };
 
 var LayerList = new r.Struct({
   numLayers: r.uint32,
-  paint: new r.Array(new r.Pointer(r.uint32, Paint), 'numLayers'),
+  paint: new r.LazyArray(new r.Pointer(r.uint32, Paint), 'numLayers'),
 });
 
 // "A ClipList table is used to provide precomputed clip boxes for color glyphs."
@@ -372,7 +341,7 @@ var ClipList = new r.Struct({
 
 let BaseGlyphPaintRecord = new r.Struct({
   gid: r.uint16, // Glyph ID of the base glyph.
-  paint: new r.Pointer(r.uint32, Paint, { type: 'parent' }), // Offset to a Paint table.
+  paint: new r.Pointer(r.uint32, Paint, { type: 'parent', lazy: true }), // Offset to a Paint table.
 });
 
 let BaseGlyphList = new r.Struct({

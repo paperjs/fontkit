@@ -30,7 +30,8 @@ let MapDataEntry = new r.Struct({
   entry: new VariableSizeNumber(
     (t) => ((t.parent.entryFormat & 0x0030) >> 4) + 1,
   ),
-  outerIndex: (t) => t.entry >> ((t.parent.entryFormat & 0x000f) + 1),
+  // Unsigned, as entries of four bytes can be 0xFFFFFFFF, for no variation:
+  outerIndex: (t) => t.entry >>> ((t.parent.entryFormat & 0x000f) + 1),
   innerIndex: (t) =>
     t.entry & ((1 << ((t.parent.entryFormat & 0x000f) + 1)) - 1),
 });
