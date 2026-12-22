@@ -1,0 +1,31 @@
+# Tests the fork and publishes it to npm as @paperjs/fontkit. Runs when a version
+# tag such as paperjs-v3.1.1 is pushed, as v3.1.1 is upstream's own tag. npm
+# trusts this workflow, so there is no token.
+name: Publish
+
+on:
+  push:
+    tags: ['paperjs-v*']
+
+permissions:
+  contents: read
+  id-token: write
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24.x
+          registry-url: https://registry.npmjs.org
+          package-manager-cache: false
+      - name: Check that the tag matches the version
+        run: test "$GITHUB_REF_NAME" = "paperjs-v$(node -p "require('./package.json').version")"
+      - run: npm ci
+      - run: npm test
+      # The repo keeps upstream's name, which its tests import by. npm only
+      # accepts the repository that the workflow runs in:
+      - run: npm pkg set name=@paperjs/fontkit repository.url=git+https://github.com/paperjs/fontkit.git
+      - run: npm publish --access public

@@ -1,4 +1,8 @@
-# fontkit
+# @paperjs/fontkit
+
+> This is the Paper.js fork of [fontkit](https://github.com/foliojs/fontkit), with fixes that are not in a fontkit release yet, mostly to text shaping, mark positioning, variable fonts and color fonts. They are listed in the [changelog](https://github.com/paperjs/fontkit/blob/paperjs/CHANGELOG.paperjs.md). The API is fontkit's, apart from the changes listed there. This fork ends once all fixes are in fontkit.
+>
+> Please report bugs that fontkit has too [to fontkit](https://github.com/foliojs/fontkit/issues).
 
 Fontkit is an advanced font engine for Node and the browser, used by [PDFKit](https://github.com/devongovett/pdfkit). It supports many font formats, advanced glyph substitution and layout features, glyph path extraction, color emoji glyphs, font subsetting, and more.
 
@@ -17,7 +21,11 @@ Fontkit is an advanced font engine for Node and the browser, used by [PDFKit](ht
 
 ## Installation
 
-    npm install fontkit
+    npm install @paperjs/fontkit
+
+To use it in place of `fontkit` without changing any imports, install it under that name:
+
+    npm install fontkit@npm:@paperjs/fontkit
 
 ## Example
 
