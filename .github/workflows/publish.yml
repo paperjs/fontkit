@@ -28,4 +28,5 @@ jobs:
       # The repo keeps upstream's name, which its tests import by. npm only
       # accepts the repository that the workflow runs in:
       - run: npm pkg set name=@paperjs/fontkit repository.url=git+https://github.com/paperjs/fontkit.git
-      - run: npm publish --access public
+      # Release candidates such as 3.1.101-rc.1 leave `latest` where it is:
+      - run: npm publish --access public --tag ${{ contains(github.ref_name, '-rc.') && 'rc' || 'latest' }}
